@@ -58,6 +58,19 @@
       color: #fbbf24;
       margin-top: 15px;
     }
+    #captureFrameBtn {
+     background: #059669;
+    color: white;
+    }
+
+  canvas {
+    display: block;
+    width: 85%;
+    max-width: 1000px;
+    margin: 20px auto;
+    border: 2px solid #059669;
+    border-radius: 10px;
+  }
   </style>
 </head>
 
@@ -74,6 +87,20 @@
   <p id="status">Status: Waiting to start</p>
 
   <video id="screenPreview" autoplay muted playsinline></video>
+  <br><br>
+
+  <button id="captureFrameBtn">
+    Capture Screenshot
+  </button>
+
+  <h3>Extracted Frame</h3>
+
+  <canvas id="frameCanvas"></canvas>
+  <br>
+
+  <button id="saveFrameBtn">
+    Save Screenshot
+  </button>
 
   <script>
     const startBtn = document.getElementById("startBtn");
@@ -116,6 +143,60 @@
     }
 
     stopBtn.addEventListener("click", stopCapture);
+     const captureFrameBtn =
+    document.getElementById("captureFrameBtn");
+
+  const canvas =
+    document.getElementById("frameCanvas");
+
+  const context = canvas.getContext("2d");
+
+  captureFrameBtn.addEventListener("click", () => {
+
+    if (!screenStream || !video.videoWidth) {
+      status.textContent = "Start screen capture first!";
+      return;
+    }
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    context.drawImage(
+      video,
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+
+    status.textContent = "Screenshot captured successfully!";
+
+  });
+
+    const saveFrameBtn =
+      document.getElementById("saveFrameBtn");
+
+    saveFrameBtn.addEventListener("click", () => {
+
+      if (!canvas.width || !canvas.height) {
+        status.textContent = "Capture a frame first!";
+        return;
+      }
+
+      const image = canvas.toDataURL("image/png");
+
+      const link = document.createElement("a");
+
+      link.href = image;
+      link.download = "skydive-screen-capture.png";
+
+      link.click();
+
+      status.textContent = "Screenshot saved successfully!";
+
+    });
+
+    
   </script>
 
 </body>

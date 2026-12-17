@@ -7,6 +7,9 @@ node_modules/
 .env.*
 !.env.example
 
+# Screenshots and captured desktop images
+experiments/*.png
+
 # Build output
 dist/
 out/
