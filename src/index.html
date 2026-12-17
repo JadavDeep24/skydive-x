@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SKYDIVE-X</title>
+
+  <style>
+    body {
+      background: #101827;
+      color: white;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 35px;
+      text-align: center;
+    }
+
+    h1 {
+      color: #60a5fa;
+      font-size: 36px;
+    }
+
+    p {
+      color: #cbd5e1;
+    }
+
+    button {
+      padding: 13px 22px;
+      margin: 12px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    #startBtn {
+      background: #2563eb;
+      color: white;
+    }
+
+    #stopBtn {
+      background: #dc2626;
+      color: white;
+    }
+
+    video {
+      width: 85%;
+      max-width: 1000px;
+      margin-top: 25px;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      background: #020617;
+    }
+
+    #status {
+      color: #fbbf24;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>SKYDIVE-X</h1>
+  <p>AI Desktop Agent</p>
+
+  <h2>Screen Perception Experiment</h2>
+
+  <button id="startBtn">Start Screen Capture</button>
+  <button id="stopBtn">Stop Capture</button>
+
+  <p id="status">Status: Waiting to start</p>
+
+  <video id="screenPreview" autoplay muted playsinline></video>
+
+  <script>
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const video = document.getElementById("screenPreview");
+    const status = document.getElementById("status");
+
+    let screenStream = null;
+
+    startBtn.addEventListener("click", async () => {
+      try {
+        screenStream = await navigator.mediaDevices.getDisplayMedia({
+          video: true,
+          audio: false
+        });
+
+        video.srcObject = screenStream;
+
+        status.textContent = "Status: Screen capture active";
+
+        screenStream.getVideoTracks()[0].addEventListener(
+          "ended",
+          stopCapture
+        );
+
+      } catch (error) {
+        status.textContent = "Capture cancelled or failed: " + error.message;
+        console.error(error);
+      }
+    });
+
+    function stopCapture() {
+      if (screenStream) {
+        screenStream.getTracks().forEach(track => track.stop());
+        screenStream = null;
+      }
+
+      video.srcObject = null;
+      status.textContent = "Status: Screen capture stopped";
+    }
+
+    stopBtn.addEventListener("click", stopCapture);
+  </script>
+
+</body>
+</html>
