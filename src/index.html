@@ -71,6 +71,35 @@
     border: 2px solid #059669;
     border-radius: 10px;
   }
+    #analyzeBtn {
+      background: #7c3aed;
+      color: white;
+    }
+
+    #analyzeBtn:disabled {
+      background: #64748b;
+      cursor: not-allowed;
+    }
+
+    #aiStatus {
+      color: #fbbf24;
+      margin-top: 15px;
+    }
+
+    #aiResult {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 20px;
+      max-width: 1000px;
+      margin: 20px auto;
+      text-align: left;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      min-height: 100px;
+    }
+
   </style>
 </head>
 
@@ -101,6 +130,20 @@
   <button id="saveFrameBtn">
     Save Screenshot
   </button>
+  <hr>
+
+  <h2>Gemini AI Vision</h2>
+
+  <button id="analyzeBtn">
+    Analyze Screen with Gemini
+  </button>
+
+  <p id="aiStatus">AI Status: Waiting for analysis</p>
+
+  <h3>Gemini Analysis Result</h3>
+
+  <pre id="aiResult">Your AI analysis will appear here...</pre>
+
 
   <script>
     const startBtn = document.getElementById("startBtn");
@@ -196,7 +239,52 @@
 
     });
 
-    
+
+    // Gemini AI screenshot analysis
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const aiStatus = document.getElementById("aiStatus");
+    const aiResult = document.getElementById("aiResult");
+
+    analyzeBtn.addEventListener("click", async () => {
+
+      // Check whether a screenshot exists
+      if (!canvas.width || !canvas.height) {
+        aiStatus.textContent = "AI Status: Capture a screenshot first!";
+        return;
+      }
+
+      try {
+        analyzeBtn.disabled = true;
+
+        aiStatus.textContent = "AI Status: Sending screenshot to Gemini...";
+        aiResult.textContent = "Gemini is analyzing your screenshot...";
+
+        // Convert canvas screenshot to PNG
+        const imageData = canvas.toDataURL("image/png");
+
+        // Send screenshot through our secure preload bridge
+        const result = await window.skydive.analyzeScreenshot(imageData);
+
+        if (result.success) {
+          aiStatus.textContent = "AI Status: Analysis completed successfully!";
+          aiResult.textContent = result.text;
+        } else {
+          aiStatus.textContent = "AI Status: Analysis failed.";
+          aiResult.textContent = result.error;
+        }
+
+      } catch (error) {
+        console.error("Gemini UI error:", error);
+
+        aiStatus.textContent = "AI Status: Something went wrong.";
+        aiResult.textContent = error.message;
+
+      } finally {
+        analyzeBtn.disabled = false;
+      }
+
+    });
+
   </script>
 
 </body>
