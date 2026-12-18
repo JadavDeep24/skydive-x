@@ -1,6 +1,8 @@
 
 # Dependencies
 node_modules/
+# OCR language data
+*.traineddata
 
 # Environment variables and secrets
 .env
