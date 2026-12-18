@@ -9,6 +9,29 @@ const {
 
 const path = require("path");
 const dotenv = require("dotenv");
+const { createWorker } = require("tesseract.js");
+let ocrWorker = null;
+let ocrWorkerPromise = null;
+async function getOCRWorker() {
+  if (ocrWorker) {
+    return ocrWorker;
+  }
+
+  if (!ocrWorkerPromise) {
+    ocrWorkerPromise = createWorker("eng")
+      .then((worker) => {
+        ocrWorker = worker;
+        console.log("SKYDIVE-X OCR engine initialized.");
+        return worker;
+      })
+      .catch((error) => {
+        ocrWorkerPromise = null;
+        throw error;
+      });
+  }
+
+  return ocrWorkerPromise;
+}
 
 // Load API key from the project root .env file
 dotenv.config({
@@ -96,6 +119,50 @@ ipcMain.handle("gemini:analyze-screenshot", async (event, imageData) => {
     return {
       success: false,
       error: error.message || "Screenshot analysis failed."
+    };
+  }
+});
+// Handle OCR text extraction requests from the renderer
+ipcMain.handle("ocr:extract-text", async (event, imageData) => {
+  try {
+    if (typeof imageData !== "string") {
+      throw new Error("Invalid image data.");
+    }
+
+    const match = imageData.match(
+      /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/
+    );
+
+    if (!match) {
+      throw new Error("Only PNG screenshots are supported.");
+    }
+
+    const base64Data = match[1];
+
+    if (base64Data.length > 8 * 1024 * 1024) {
+      throw new Error("Screenshot is too large.");
+    }
+
+    const worker = await getOCRWorker();
+
+    console.log("SKYDIVE-X: Extracting text from screenshot...");
+
+    const result = await worker.recognize(
+      Buffer.from(base64Data, "base64")
+    );
+
+    return {
+      success: true,
+      text: result.data.text,
+      confidence: result.data.confidence
+    };
+
+  } catch (error) {
+    console.error("OCR extraction error:", error);
+
+    return {
+      success: false,
+      error: error.message || "OCR extraction failed."
     };
   }
 });

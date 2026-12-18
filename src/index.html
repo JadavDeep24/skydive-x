@@ -143,6 +143,19 @@
   <h3>Gemini Analysis Result</h3>
 
   <pre id="aiResult">Your AI analysis will appear here...</pre>
+  <hr>
+
+  <h2>SKYDIVE-X OCR Engine</h2>
+
+  <button id="ocrBtn">
+    Extract Text from Screenshot
+  </button>
+
+  <p id="ocrStatus">OCR Status: Waiting for extraction</p>
+
+  <h3>Extracted Text</h3>
+
+  <pre id="ocrResult">Extracted text will appear here...</pre>
 
 
   <script>
@@ -284,6 +297,50 @@
       }
 
     });
+    // SKYDIVE-X OCR functionality
+const ocrBtn = document.getElementById("ocrBtn");
+const ocrStatus = document.getElementById("ocrStatus");
+const ocrResult = document.getElementById("ocrResult");
+
+ocrBtn.addEventListener("click", async () => {
+
+  if (!canvas.width || !canvas.height) {
+    ocrStatus.textContent = "OCR Status: Capture a screenshot first!";
+    return;
+  }
+
+  try {
+    ocrBtn.disabled = true;
+
+    ocrStatus.textContent = "OCR Status: Initializing engine...";
+    ocrResult.textContent = "Reading screenshot...";
+
+    const imageData = canvas.toDataURL("image/png");
+
+    const result = await window.skydive.extractText(imageData);
+
+    if (result.success) {
+      ocrStatus.textContent =
+        `OCR Status: Completed | Confidence: ${result.confidence.toFixed(2)}%`;
+
+      ocrResult.textContent =
+        result.text || "No readable text detected.";
+    } else {
+      ocrStatus.textContent = "OCR Status: Failed";
+      ocrResult.textContent = result.error;
+    }
+
+  } catch (error) {
+    console.error("OCR UI error:", error);
+
+    ocrStatus.textContent = "OCR Status: Something went wrong.";
+    ocrResult.textContent = error.message;
+
+  } finally {
+    ocrBtn.disabled = false;
+  }
+
+});
 
   </script>
 
