@@ -6,158 +6,561 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SKYDIVE-X</title>
 
-  <style>
-    body {
-      background: #101827;
-      color: white;
-      font-family: Arial, sans-serif;
-      margin: 0;
-      padding: 35px;
-      text-align: center;
-    }
+<style>
 
-    h1 {
-      color: #60a5fa;
-      font-size: 36px;
-    }
+  :root {
+    --bg: #0b0d14;
+    --sidebar: #11141e;
+    --panel: #171b27;
+    --panel-hover: #202638;
+    --border: #292f40;
+    --text: #f1f5f9;
+    --muted: #929bb0;
+    --accent: #8b7cff;
+    --accent-hover: #7665ed;
+    --green: #20c997;
+    --red: #ef5b6c;
+  }
 
-    p {
-      color: #cbd5e1;
-    }
+  * {
+    box-sizing: border-box;
+  }
 
-    button {
-      padding: 13px 22px;
-      margin: 12px;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 15px;
-      font-weight: bold;
-    }
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    text-align: left;
+  }
 
-    #startBtn {
-      background: #2563eb;
-      color: white;
-    }
+  h1, h2, h3, p {
+    margin-top: 0;
+  }
 
-    #stopBtn {
-      background: #dc2626;
-      color: white;
-    }
+  h1 {
+    font-size: 30px;
+    letter-spacing: -1px;
+  }
 
-    video {
-      width: 85%;
-      max-width: 1000px;
-      margin-top: 25px;
-      border: 2px solid #334155;
-      border-radius: 12px;
-      background: #020617;
-    }
+  h2, h3 {
+    color: var(--text);
+  }
 
-    #status {
-      color: #fbbf24;
-      margin-top: 15px;
-    }
-    #captureFrameBtn {
-     background: #059669;
+  p {
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  button {
+    padding: 11px 17px;
+    margin: 6px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--panel-hover);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s ease;
+  }
+
+  button:hover {
+    filter: brightness(1.2);
+    transform: translateY(-1px);
+  }
+
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  #startBtn, #selectRegionBtn, #analyzeBtn {
+    background: var(--accent);
     color: white;
-    }
+    border: none;
+  }
 
-  canvas {
+  #stopBtn {
+    background: #542733;
+    color: #ff9ba8;
+  }
+
+  #captureFrameBtn, #ocrRegionBtn {
+    background: #145b4d;
+    color: #8df0d0;
+  }
+
+  #clearRegionBtn {
+    background: #30364a;
+    color: var(--text);
+  }
+
+  video, canvas {
     display: block;
-    width: 85%;
+    width: 100%;
     max-width: 1000px;
     margin: 20px auto;
-    border: 2px solid #059669;
-    border-radius: 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #080a11;
   }
-    #analyzeBtn {
-      background: #7c3aed;
-      color: white;
-    }
 
-    #analyzeBtn:disabled {
-      background: #64748b;
-      cursor: not-allowed;
-    }
+  #status, #aiStatus, #regionStatus, #ocrStatus {
+    color: #c5baff;
+    margin: 15px 0;
+  }
 
-    #aiStatus {
-      color: #fbbf24;
-      margin-top: 15px;
-    }
+  #aiResult, #regionControls, #ocrResult {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    max-width: 1000px;
+    margin: 20px auto;
+    text-align: left;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
 
-    #aiResult {
-      background: #1e293b;
-      color: #e2e8f0;
-      border: 1px solid #475569;
-      border-radius: 10px;
-      padding: 20px;
-      max-width: 1000px;
-      margin: 20px auto;
-      text-align: left;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      min-height: 100px;
-    }
+  #aiResult, #ocrResult {
+    min-height: 100px;
+  }
 
-  </style>
+  #regionCanvas {
+    background: #080a11;
+  }
+
+  #analyzeBtn:disabled {
+    background: #45405f;
+  }
+
+/* ===== SKYDIVE-X DASHBOARD LAYOUT ===== */
+
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 245px;
+  min-width: 245px;
+  background: #11141e;
+  border-right: 1px solid var(--border);
+  padding: 28px 16px;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 5px 10px 35px;
+}
+
+.brand-icon {
+  color: var(--accent);
+  font-size: 27px;
+}
+
+.sidebar-label {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: bold;
+  padding-left: 12px;
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.nav-item {
+  width: 100%;
+  margin: 0;
+  text-align: left;
+  padding: 13px 14px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--muted);
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 500;
+  outline: none;
+  box-shadow: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.nav-item:hover {
+  background: #1b2030;
+  color: #ffffff;
+}
+
+.nav-item.active {
+  background: #25233c;
+  color: #c4baff;
+  border-color: #393354;
+}
+
+.nav-item:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.nav-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 15px 10px;
+  border-top: 1px solid var(--border);
+}
+
+.sidebar-bottom p {
+  color: var(--text);
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.sidebar-bottom span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.main-workspace {
+  margin-left: 245px;
+  width: calc(100% - 245px);
+  min-width: 0;
+  padding: 32px 42px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 25px;
+  margin-bottom: 35px;
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar h2 {
+  margin: 5px 0 0;
+  font-size: 20px;
+}
+
+.topbar-subtitle {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  margin: 0;
+}
+
+.system-badge {
+  color: #69e6b8;
+  background: #12372e;
+  border: 1px solid #205a48;
+  border-radius: 20px;
+  padding: 8px 13px;
+  font-size: 12px;
+}
+
+.workspace-section {
+  width: 100%;
+  max-width: 1150px;
+  margin: 0 auto;
+}
+
+.workspace-section[hidden] {
+  display: none !important;
+}
+
+.workspace-section > h1 {
+  margin-bottom: 8px;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 30px;
+}
+
+.feature-card,
+.welcome-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.feature-card {
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.feature-card:hover {
+  background: var(--panel-hover);
+  border-color: var(--accent);
+  transform: translateY(-3px);
+}
+
+.feature-card > span {
+  font-size: 25px;
+  color: var(--accent);
+}
+
+.feature-card h3 {
+  margin: 15px 0 7px;
+}
+
+.feature-card p {
+  margin-bottom: 0;
+  font-size: 13px;
+}
+
+.welcome-panel {
+  margin-top: 22px;
+}
+
+/* Preview area sizing */
+.workspace-section video {
+  width: 100%;
+  max-width: 850px;
+  max-height: 420px;
+  object-fit: contain;
+  background: #080a11;
+}
+/* Original screenshot is needed for region selection */
+#frameCanvas {
+  display: block;
+}
+
+/* Cropped preview stays hidden until selection */
+#regionCanvas {
+  display: none;
+}
+
+#regionCanvas.has-image {
+  display: block;
+}
+
+/* Show preview after screenshot or crop is created */
+#frameCanvas.has-image,
+#regionCanvas.has-image {
+  display: block;
+}
+.workspace-section #frameCanvas,
+.workspace-section #regionCanvas {
+  width: 100%;
+  max-width: 850px;
+  height: auto;
+  max-height: 420px;
+  object-fit: contain;
+  background: #080a11;
+}
+
+@media (max-width: 750px) {
+  .sidebar {
+    width: 190px;
+    min-width: 190px;
+  }
+
+  .main-workspace {
+    margin-left: 190px;
+    width: calc(100% - 190px);
+    padding: 24px 18px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    gap: 15px;
+    flex-direction: column;
+  }
+}
+</style>
 </head>
 
+
 <body>
+  <div class="app-layout">
 
-  <h1>SKYDIVE-X</h1>
-  <p>AI Desktop Agent</p>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon">✦</span>
+        <span>SKYDIVE-X</span>
+      </div>
 
-  <h2>Screen Perception Experiment</h2>
+      <p class="sidebar-label">WORKSPACE</p>
 
-  <button id="startBtn">Start Screen Capture</button>
-  <button id="stopBtn">Stop Capture</button>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-section="dashboard">
+          ◫ Dashboard
+        </button>
+        <button class="nav-item" data-section="capture">
+          ▣ Screen Capture
+        </button>
+        <button class="nav-item" data-section="region">
+          ⌗ Region OCR
+        </button>
+        <button class="nav-item" data-section="ocr">
+          ▤ Full-Screen OCR
+        </button>
+        <button class="nav-item" data-section="gemini">
+          ✧ Gemini Vision
+        </button>
+      </nav>
 
-  <p id="status">Status: Waiting to start</p>
+      <div class="sidebar-bottom">
+        <p>SKYDIVE-X</p>
+        <span>AI Desktop Agent</span>
+      </div>
+    </aside>
 
-  <video id="screenPreview" autoplay muted playsinline></video>
-  <br><br>
+    <!-- MAIN WORKSPACE -->
+    <main class="main-workspace">
 
-  <button id="captureFrameBtn">
-    Capture Screenshot
-  </button>
+      <header class="topbar">
+        <div>
+          <p class="topbar-subtitle">INTELLIGENT DESKTOP WORKSPACE</p>
+          <h2>Welcome to SKYDIVE-X</h2>
+        </div>
+        <span class="system-badge">● System Ready</span>
+      </header>
 
-  <h3>Extracted Frame</h3>
+      <!-- DASHBOARD -->
+      <section id="dashboard" class="workspace-section">
+        <h1>Dashboard</h1>
+        <p>Your AI-powered desktop perception workspace.</p>
 
-  <canvas id="frameCanvas"></canvas>
-  <br>
+        <div class="dashboard-grid">
+          <div class="feature-card">
+            <span>▣</span>
+            <h3>Screen Capture</h3>
+            <p>Capture and inspect your desktop.</p>
+          </div>
 
-  <button id="saveFrameBtn">
-    Save Screenshot
-  </button>
-  <hr>
+          <div class="feature-card">
+            <span>⌗</span>
+            <h3>Region OCR</h3>
+            <p>Extract text from selected screen areas.</p>
+          </div>
 
-  <h2>Gemini AI Vision</h2>
+          <div class="feature-card">
+            <span>✧</span>
+            <h3>Gemini Vision</h3>
+            <p>Analyze screenshots using AI.</p>
+          </div>
 
-  <button id="analyzeBtn">
-    Analyze Screen with Gemini
-  </button>
+          <div class="feature-card">
+            <span>▤</span>
+            <h3>OCR Engine</h3>
+            <p>Extract text from captured screenshots.</p>
+          </div>
+        </div>
 
-  <p id="aiStatus">AI Status: Waiting for analysis</p>
+        <div class="welcome-panel">
+          <h2>Ready to explore?</h2>
+          <p>Choose a tool from the sidebar to get started.</p>
+        </div>
+      </section>
 
-  <h3>Gemini Analysis Result</h3>
+      <!-- SCREEN CAPTURE -->
+      <section id="capture" class="workspace-section" hidden>
+        <h1>Screen Capture</h1>
+        <p>Capture and preview your desktop screen.</p>
 
-  <pre id="aiResult">Your AI analysis will appear here...</pre>
-  <hr>
+        <button id="startBtn">Start Screen Capture</button>
+        <button id="stopBtn">Stop Capture</button>
 
-  <h2>SKYDIVE-X OCR Engine</h2>
+        <p id="status">Status: Waiting to start</p>
 
-  <button id="ocrBtn">
-    Extract Text from Screenshot
-  </button>
+        <video id="screenPreview" autoplay muted playsinline></video>
 
-  <p id="ocrStatus">OCR Status: Waiting for extraction</p>
+        <button id="captureFrameBtn">Capture Screenshot</button>
 
-  <h3>Extracted Text</h3>
-
-  <pre id="ocrResult">Extracted text will appear here...</pre>
+        <h3>Captured Frame</h3>
 
 
+        <button id="saveFrameBtn">Save Screenshot</button>
+      </section>
+
+      <!-- REGION OCR -->
+      <section id="region" class="workspace-section" hidden>
+        <h1>Region-Based OCR</h1>
+        <p>Select a specific area of your screenshot to extract text.</p>
+
+        <div id="regionControls">
+          <h3>Select Screen Region</h3>
+          <canvas id="frameCanvas"></canvas>
+          <button id="selectRegionBtn">Select Region</button>
+          <button id="clearRegionBtn">Clear Selection</button>
+
+          <p id="regionStatus">Region Status: No region selected</p>
+
+          <h3>Selected Region Preview</h3>
+          <canvas id="regionCanvas"></canvas>
+
+          <button id="ocrRegionBtn">Extract Selected Text</button>
+          <div class="region-result-panel">
+            <h3>Region OCR Result</h3>
+
+            <p id="regionOcrStatus">Waiting for extraction...</p>
+
+            <pre id="regionOcrResult">Selected region text will appear here...</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- FULL SCREEN OCR -->
+      <section id="ocr" class="workspace-section" hidden>
+        <h1>Full-Screen OCR</h1>
+        <p>Extract readable text from your captured screenshot.</p>
+
+        <button id="ocrBtn">Extract Text from Screenshot</button>
+
+        <p id="ocrStatus">OCR Status: Waiting for extraction</p>
+
+        <h3>Extracted Text</h3>
+        <pre id="ocrResult">Extracted text will appear here...</pre>
+      </section>
+
+      <!-- GEMINI VISION -->
+      <section id="gemini" class="workspace-section" hidden>
+        <h1>Gemini AI Vision</h1>
+        <p>Understand your desktop using artificial intelligence.</p>
+
+        <button id="analyzeBtn">Analyze Screen with Gemini</button>
+
+        <p id="aiStatus">AI Status: Waiting for analysis</p>
+
+        <h3>Gemini Analysis Result</h3>
+        <pre id="aiResult">Your AI analysis will appear here...</pre>
+      </section>
+
+    </main>
+  </div>
+</body>
   <script>
     const startBtn = document.getElementById("startBtn");
     const stopBtn = document.getElementById("stopBtn");
@@ -206,6 +609,9 @@
     document.getElementById("frameCanvas");
 
   const context = canvas.getContext("2d");
+  // Preserve the original screenshot without selection overlays
+  const screenshotSnapshot = document.createElement("canvas");
+  const snapshotContext = screenshotSnapshot.getContext("2d");
 
   captureFrameBtn.addEventListener("click", () => {
 
@@ -219,6 +625,17 @@
 
     context.drawImage(
       video,
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+    canvas.classList.add("has-image");
+    screenshotSnapshot.width = canvas.width;
+    screenshotSnapshot.height = canvas.height;
+
+    snapshotContext.drawImage(
+      canvas,
       0,
       0,
       canvas.width,
@@ -297,51 +714,313 @@
       }
 
     });
-    // SKYDIVE-X OCR functionality
-const ocrBtn = document.getElementById("ocrBtn");
-const ocrStatus = document.getElementById("ocrStatus");
-const ocrResult = document.getElementById("ocrResult");
+    const ocrBtn = document.getElementById("ocrBtn");
+    const ocrStatus = document.getElementById("ocrStatus");
+    const ocrResult = document.getElementById("ocrResult");
+    // SKYDIVE-X Region Selection
 
-ocrBtn.addEventListener("click", async () => {
+    const selectRegionBtn = document.getElementById("selectRegionBtn");
+    const clearRegionBtn = document.getElementById("clearRegionBtn");
+    const regionStatus = document.getElementById("regionStatus");
+    const regionCanvas = document.getElementById("regionCanvas");
+    const regionContext = regionCanvas.getContext("2d");
+    const ocrRegionBtn = document.getElementById("ocrRegionBtn");
 
-  if (!canvas.width || !canvas.height) {
-    ocrStatus.textContent = "OCR Status: Capture a screenshot first!";
-    return;
-  }
+    let isSelectingRegion = false;
+    let isDraggingRegion = false;
+    let selectionStart = null;
+    let selectedRegion = null;
 
-  try {
-    ocrBtn.disabled = true;
+    function getCanvasCoordinates(event) {
+      const rect = canvas.getBoundingClientRect();
 
-    ocrStatus.textContent = "OCR Status: Initializing engine...";
-    ocrResult.textContent = "Reading screenshot...";
-
-    const imageData = canvas.toDataURL("image/png");
-
-    const result = await window.skydive.extractText(imageData);
-
-    if (result.success) {
-      ocrStatus.textContent =
-        `OCR Status: Completed | Confidence: ${result.confidence.toFixed(2)}%`;
-
-      ocrResult.textContent =
-        result.text || "No readable text detected.";
-    } else {
-      ocrStatus.textContent = "OCR Status: Failed";
-      ocrResult.textContent = result.error;
+      return {
+        x: Math.max(0, Math.min(canvas.width,
+          (event.clientX - rect.left) * canvas.width / rect.width)),
+        y: Math.max(0, Math.min(canvas.height,
+          (event.clientY - rect.top) * canvas.height / rect.height))
+      };
     }
 
-  } catch (error) {
-    console.error("OCR UI error:", error);
+    function drawRegionSelection() {
+      context.clearRect(0, 0, canvas.width, canvas.height);
 
-    ocrStatus.textContent = "OCR Status: Something went wrong.";
-    ocrResult.textContent = error.message;
+      context.drawImage(
+        screenshotSnapshot,
+        0, 0,
+        canvas.width,
+        canvas.height
+      );
 
-  } finally {
-    ocrBtn.disabled = false;
-  }
+      if (!selectedRegion) return;
 
-});
+      context.strokeStyle = "#22c55e";
+      context.lineWidth = 3;
+      context.setLineDash([8, 5]);
 
+      context.strokeRect(
+        selectedRegion.x,
+        selectedRegion.y,
+        selectedRegion.width,
+        selectedRegion.height
+      );
+
+      context.setLineDash([]);
+    }
+
+    selectRegionBtn.addEventListener("click", () => {
+      if (!canvas.width || !canvas.height) {
+        regionStatus.textContent = "Capture a screenshot first!";
+        return;
+      }
+
+      isSelectingRegion = true;
+      isDraggingRegion = false;
+      selectedRegion = null;
+      selectionStart = null;
+
+      regionCanvas.width = 0;
+      regionCanvas.height = 0;
+
+      drawRegionSelection();
+
+      canvas.style.cursor = "crosshair";
+
+      regionStatus.textContent =
+        "Drag your mouse over the screenshot to select a region.";
+    });
+
+    canvas.addEventListener("pointerdown", (event) => {
+      if (!isSelectingRegion) return;
+      event.preventDefault();
+
+      selectionStart = getCanvasCoordinates(event);
+      isDraggingRegion = true;
+
+      selectedRegion = {
+        x: selectionStart.x,
+        y: selectionStart.y,
+        width: 0,
+        height: 0
+      };
+    });
+
+    canvas.addEventListener("pointermove", (event) => {
+      if (!isSelectingRegion || !isDraggingRegion) return;
+      event.preventDefault();
+
+      const current = getCanvasCoordinates(event);
+
+      selectedRegion = {
+        x: Math.min(selectionStart.x, current.x),
+        y: Math.min(selectionStart.y, current.y),
+        width: Math.abs(current.x - selectionStart.x),
+        height: Math.abs(current.y - selectionStart.y)
+      };
+
+      drawRegionSelection();
+    });
+
+    window.addEventListener("mouseup", () => {
+      if (!isSelectingRegion || !isDraggingRegion) return;
+
+      isDraggingRegion = false;
+      isSelectingRegion = false;
+
+      canvas.style.cursor = "default";
+
+      if (
+        !selectedRegion ||
+        selectedRegion.width < 10 ||
+        selectedRegion.height < 10
+      ) {
+        selectedRegion = null;
+        drawRegionSelection();
+        regionStatus.textContent = "Selection too small. Try again.";
+        return;
+      }
+
+      // Crop the selected area from the original screenshot
+      const cropX = Math.round(selectedRegion.x);
+      const cropY = Math.round(selectedRegion.y);
+      const cropWidth = Math.round(selectedRegion.width);
+      const cropHeight = Math.round(selectedRegion.height);
+      console.log("Selected region:", selectedRegion);
+      console.log("Crop dimensions:", cropWidth, cropHeight);
+
+      regionCanvas.width = cropWidth;
+      regionCanvas.height = cropHeight;
+      regionCanvas.classList.remove("has-image");
+      regionContext.drawImage(
+        screenshotSnapshot,
+        cropX,
+        cropY,
+        cropWidth,
+        cropHeight,
+        0,
+        0,
+        cropWidth,
+        cropHeight
+      );
+      regionCanvas.classList.add("has-image");
+
+
+      regionStatus.textContent =
+        "Region selected and cropped successfully!";
+    });
+
+    clearRegionBtn.addEventListener("click", () => {
+      selectedRegion = null;
+      isSelectingRegion = false;
+      isDraggingRegion = false;
+      selectionStart = null;
+
+      canvas.style.cursor = "default";
+
+      if (screenshotSnapshot.width && screenshotSnapshot.height) {
+        drawRegionSelection();
+      }
+
+      regionContext.clearRect(
+        0, 0,
+        regionCanvas.width,
+        regionCanvas.height
+      );
+
+      regionCanvas.width = 0;
+      regionCanvas.height = 0;
+      regionCanvas.classList.remove("has-image");
+      regionStatus.textContent = "Region Status: No region selected";
+    });
+
+
+  // OCR on the selected screen region
+  const regionOcrStatus = document.getElementById("regionOcrStatus");
+  const regionOcrResult = document.getElementById("regionOcrResult");
+
+  ocrRegionBtn.addEventListener("click", async () => {
+    if (!selectedRegion || !regionCanvas.width || !regionCanvas.height) {
+      regionStatus.textContent = "Select a region first!";
+      return;
+    }
+
+    try {
+      ocrRegionBtn.disabled = true;
+
+      regionStatus.textContent = "Extracting text from selected region...";
+      regionOcrStatus.textContent = "Processing selected region...";
+      regionOcrResult.textContent = "Reading selected region...";
+
+      const imageData = regionCanvas.toDataURL("image/png");
+
+      const result = await window.skydive.extractText(imageData);
+
+      if (result.success) {
+        regionStatus.textContent = "Region OCR completed successfully!";
+
+        regionOcrStatus.textContent =
+          `Completed | Confidence: ${result.confidence.toFixed(2)}%`;
+
+        regionOcrResult.textContent =
+          result.text || "No readable text detected.";
+      } else {
+        regionStatus.textContent = "Region OCR failed.";
+        regionOcrStatus.textContent = "OCR Status: Failed";
+        regionOcrResult.textContent = result.error;
+      }
+
+    } catch (error) {
+      console.error("Region OCR error:", error);
+
+      regionStatus.textContent = "Region OCR failed.";
+      regionOcrStatus.textContent = "Something went wrong.";
+      regionOcrResult.textContent = error.message;
+
+    } finally {
+      ocrRegionBtn.disabled = false;
+    }
+  });
+
+
+    ocrBtn.addEventListener("click", async () => {
+
+      if (!canvas.width || !canvas.height) {
+        ocrStatus.textContent = "OCR Status: Capture a screenshot first!";
+        return;
+      }
+
+      try {
+        ocrBtn.disabled = true;
+
+        ocrStatus.textContent = "OCR Status: Initializing engine...";
+        ocrResult.textContent = "Reading screenshot...";
+
+        const imageData = canvas.toDataURL("image/png");
+
+        const result = await window.skydive.extractText(imageData);
+
+        if (result.success) {
+          ocrStatus.textContent =
+            `OCR Status: Completed | Confidence: ${result.confidence.toFixed(2)}%`;
+
+          ocrResult.textContent =
+            result.text || "No readable text detected.";
+        } else {
+          ocrStatus.textContent = "OCR Status: Failed";
+          ocrResult.textContent = result.error;
+        }
+
+      } catch (error) {
+        console.error("OCR UI error:", error);
+
+        ocrStatus.textContent = "OCR Status: Something went wrong.";
+        ocrResult.textContent = error.message;
+
+      } finally {
+        ocrBtn.disabled = false;
+      }
+
+    });
+
+    // ===== SKYDIVE-X SIDEBAR NAVIGATION =====
+
+  const navItems = document.querySelectorAll(".nav-item");
+  // Dashboard card navigation
+  document.querySelectorAll(".feature-card").forEach((card, index) => {
+    const sections = ["capture", "region", "gemini", "ocr"];
+
+    card.addEventListener("click", () => {
+      const target = sections[index];
+
+      document.querySelector(`.nav-item[data-section="${target}"]`).click();
+    });
+  });
+    const workspaceSections = document.querySelectorAll(".workspace-section");
+
+    navItems.forEach((button) => {
+      button.addEventListener("click", () => {
+        const targetSection = button.dataset.section;
+
+        // Hide all workspace sections
+        workspaceSections.forEach((section) => {
+          section.hidden = true;
+        });
+
+        // Show selected section
+        const selectedSection = document.getElementById(targetSection);
+
+        if (selectedSection) {
+          selectedSection.hidden = false;
+        }
+
+        // Update active sidebar button
+        navItems.forEach((item) => {
+          item.classList.remove("active");
+        });
+
+        button.classList.add("active");
+      });
+    });
   </script>
 
 </body>
