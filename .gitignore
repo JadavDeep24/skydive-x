@@ -28,3 +28,4 @@ Thumbs.db
 # Editor settings
 .vscode/*
 !.vscode/extensions.json
+src/index_backup.html
