@@ -429,6 +429,10 @@
         <button class="nav-item" data-section="gemini">
           ✧ Gemini Vision
         </button>
+        <button class="nav-item" data-section="agent">
+          Agent Workspace
+        </button>
+
       </nav>
 
       <div class="sidebar-bottom">
@@ -484,6 +488,33 @@
           <p>Choose a tool from the sidebar to get started.</p>
         </div>
       </section>
+
+      <!-- AGENT WORKSPACE -->
+      <section id="agent" class="workspace-section" hidden>
+        <h1>Agent Workspace</h1>
+        <p>Give SKYDIVE-X a command and let your AI agent help you.</p>
+
+        <div class="welcome-panel">
+          <h2>How can I help you?</h2>
+          <p>Your AI desktop assistant is ready for commands.</p>
+
+          <textarea
+            id="agentCommand"
+            placeholder="Type a command here..."
+            rows="3"
+          ></textarea>
+
+          <button id="sendAgentCommand">Send Command</button>
+          <button id="voiceAgentCommand">🎤 Voice Input</button>
+        </div>
+
+        <div class="welcome-panel">
+          <h3>Agent Response</h3>
+          <p id="agentStatus">Status: Waiting for command</p>
+          <pre id="agentResponse">Your agent response will appear here...</pre>
+        </div>
+      </section>
+
 
       <!-- SCREEN CAPTURE -->
       <section id="capture" class="workspace-section" hidden>
